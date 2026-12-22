@@ -27,6 +27,7 @@ modules:
         - zoxide
         - ripgrep
         - fd-find
+        - NetworkManager-openvpn
         - bat
         - btop
         - neovim
