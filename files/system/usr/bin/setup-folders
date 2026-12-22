@@ -124,7 +124,7 @@ The VM disk images themselves are managed by libvirt."
 write_file "$H/srv/README.md" "# srv
 Persistent data of your container stacks (databases, Pi-hole, nginx, …).
 One folder per stack: srv/<stack>/. Not in git, but in the backup.
-The compose files themselves live in ~/code/personal/stacks (a git repo).
+The compose files themselves live in ~/code/compose (a git repo).
 Fedora uses SELinux: add :Z to bind mounts, e.g. \${HOME}/srv/mariadb:/var/lib/mysql:Z"
 
 write_file "$H/archive/README.md" "# archive

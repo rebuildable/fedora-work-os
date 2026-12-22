@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# Das Image landet unter ghcr.io/<dein-github-name>/fedora-work-os
+# Das Image landet unter ghcr.io/rebuildable/fedora-work-os
 name: fedora-work-os
 description: Fedora COSMIC Atomic fuer die Arbeit, mit niri als Ersatzsitzung
 
@@ -65,6 +65,7 @@ modules:
         - xdg-desktop-portal-gtk
         - alacritty
         - fuzzel
+        - xwayland-satellite
 
   # DankMaterialShell nur zusammen mit niri starten, nicht unter COSMIC
   - type: script
@@ -91,6 +92,7 @@ modules:
         notify: false
         install:
           - org.mozilla.firefox
+          - org.mozilla.thunderbird
           - com.slack.Slack
           - us.zoom.Zoom
           - com.github.IsmaelMartinez.teams_for_linux
@@ -98,7 +100,7 @@ modules:
           - com.github.tchx84.Flatseal
           - org.keepassxc.KeePassXC
           - com.google.Chrome
-          # - hier deinen Passwortmanager eintragen
+          - org.onlyoffice.desktopeditors
 
   - type: script
     snippets:
