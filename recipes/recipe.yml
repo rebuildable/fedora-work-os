@@ -1,0 +1,104 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# Das Image landet unter ghcr.io/<dein-github-name>/fedora-work-os
+name: fedora-work-os
+description: Fedora COSMIC Atomic fuer die Arbeit, mit niri als Ersatzsitzung
+
+base-image: quay.io/fedora-ostree-desktops/cosmic-atomic
+image-version: 45 # beim naechsten Fedora-Release hier erhoehen
+
+modules:
+  # Eigene Dateien aus files/system/ ins Image kopieren
+  - type: files
+    files:
+      - source: system
+        destination: /
+
+  # Werkzeuge, Container, VMs
+  - type: dnf
+    install:
+      packages:
+        # Shell und CLI
+        - git
+        - zsh
+        - zsh-autosuggestions
+        - zsh-syntax-highlighting
+        - fzf
+        - zoxide
+        - ripgrep
+        - fd-find
+        - bat
+        - btop
+        - neovim
+        - helix
+        - chezmoi
+        # Build-Werkzeuge fuer native Abhaengigkeiten
+        - gcc
+        - gcc-c++
+        - clang
+        - cmake
+        - make
+        - pkgconf-pkg-config
+        - openssl-devel
+        # Container
+        - podman-docker
+        - docker-compose
+        # Windows-VM (UEFI und TPM braucht Windows 11)
+        - libvirt-daemon-kvm
+        - qemu-kvm
+        - edk2-ovmf
+        - swtpm
+        - swtpm-tools
+        - virt-manager
+
+  # Ersatzsitzung: niri mit DankMaterialShell.
+  # Ohne schwache Abhaengigkeiten, damit keine zweite Leiste (waybar) mitkommt.
+  # Brauchst du niri nicht, loesche diesen und den naechsten Block.
+  - type: dnf
+    install:
+      install-weak-deps: false
+      packages:
+        - niri
+        - DankMaterialShell
+        - xdg-desktop-portal-gnome
+        - xdg-desktop-portal-gtk
+        - alacritty
+        - fuzzel
+
+  # DankMaterialShell nur zusammen mit niri starten, nicht unter COSMIC
+  - type: script
+    snippets:
+      - "mkdir -p /usr/lib/systemd/user/niri.service.wants"
+      - "ln -sf ../dms.service /usr/lib/systemd/user/niri.service.wants/dms.service"
+
+  - type: systemd
+    system:
+      enabled:
+        - virtqemud.socket
+        - virtnetworkd.socket
+        - virtstoraged.socket
+        - virtnodedevd.socket
+        - bootc-fetch-apply-updates.timer # Verhalten siehe 10-kein-neustart.conf
+    user:
+      enabled:
+        - podman.socket
+
+  # Apps. Kommen beim ersten Login automatisch von Flathub.
+  - type: default-flatpaks
+    configurations:
+      - scope: user
+        notify: true
+        install:
+          - org.mozilla.firefox
+          - com.slack.Slack
+          - us.zoom.Zoom
+          - com.github.IsmaelMartinez.teams_for_linux
+          - org.gnome.World.PikaBackup
+          - com.github.tchx84.Flatseal
+          # - hier deinen Passwortmanager eintragen
+
+  - type: script
+    snippets:
+      - "mkdir -p /etc/containers && touch /etc/containers/nodocker" # Podman-Hinweis bei 'docker' abschalten
+
+  - type: signing # muss am Ende stehen
