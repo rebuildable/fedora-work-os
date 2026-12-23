@@ -41,6 +41,24 @@ modules:
         - make
         - pkgconf-pkg-config
         - openssl-devel
+        # PHP mit mise kompilieren
+        - autoconf
+        - bison
+        - re2c
+        - libxml2-devel
+        - oniguruma-devel
+        - libicu-devel
+        - zlib-devel
+        - libcurl-devel
+        - sqlite-devel
+        - libpng-devel
+        - readline-devel
+        - libzip-devel
+        - libsodium-devel
+        - freetype-devel
+        - libjpeg-turbo-devel
+        - libwebp-devel
+        - gmp-devel
         # Container
         - podman-docker
         - docker-compose
