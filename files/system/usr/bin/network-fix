@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Schaltet die Flusskontrolle der aktiven Kabelverbindung ab und merkt sich das.
+# Hilft, wenn das Netz am Kabel sekundenlang haengt, im WLAN aber gut ist.
+#   network-fix             abschalten
+#   network-fix --zurueck   wieder Standard
+set -euo pipefail
+wert=off
+case "${1:-}" in
+  "") ;;
+  --zurueck) wert="" ;;
+  -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
+  *) echo "Unbekannte Option: $1" >&2; exit 2 ;;
+esac
+gefunden=0
+while IFS=: read -r uuid typ geraet; do
+  [ "$typ" = 802-3-ethernet ] || continue
+  gefunden=1
+  nmcli connection modify uuid "$uuid" \
+    ethtool.pause-autoneg "$wert" ethtool.pause-rx "$wert" ethtool.pause-tx "$wert"
+  nmcli connection up uuid "$uuid" >/dev/null
+  echo "$geraet: Flusskontrolle ${wert:-Standard}"
+done < <(nmcli -t -f UUID,TYPE,DEVICE connection show --active)
+[ "$gefunden" = 1 ] || { echo "Keine aktive Kabelverbindung gefunden. Steckt das Kabel?" >&2; exit 1; }

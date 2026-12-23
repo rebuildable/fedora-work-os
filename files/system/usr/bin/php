@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# php und composer aus einem Container, benutzt wie fest installiert.
+# Version: Variable PHP_VERSION, sonst .php-version im Projekt, sonst 8.3
+# Xdebug:  XDEBUG_MODE=debug php skript.php
+set -euo pipefail
+[ "$(id -u)" -ne 0 ] || { echo "php laeuft hier nur ohne sudo." >&2; exit 1; }
+v="${PHP_VERSION:-}"
+d="$PWD"
+while [ -z "$v" ] && [ "$d" != / ]; do
+  [ -f "$d/.php-version" ] && v="$(tr -d '[:space:]' < "$d/.php-version")"
+  d="$(dirname "$d")"
+done
+v="$(echo "${v:-8.3}" | cut -d. -f1,2)"
+image="localhost/php-lokal:$v"
+if ! podman image exists "$image"; then
+  echo "PHP $v ist noch nicht gebaut. Einmalig ausfuehren: build-php $v" >&2
+  exit 1
+fi
+real="$(readlink -f "$HOME")"
+opt=(--rm -i --init --network host --userns keep-id --security-opt label=disable
+  --passwd-entry "$(id -un):*:$(id -u):$(id -g)::$HOME:/bin/bash"
+  -e HOME="$HOME" -e XDEBUG_MODE="${XDEBUG_MODE:-off}" -e COMPOSER_AUTH
+  -v "$real:$real" -v /tmp:/tmp -w "$PWD")
+[ "$real" != "$HOME" ] && opt+=(-v "$real:$HOME")
+[ -t 0 ] && [ -t 1 ] && opt+=(-t)
+exec podman run "${opt[@]}" "$image" "${PHP_LOKAL_BEFEHL:-php}" "$@"

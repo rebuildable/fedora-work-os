@@ -84,6 +84,7 @@ modules:
     user:
       enabled:
         - podman.socket
+        - podman-restart.service
 
   # Apps. Kommen beim ersten Login automatisch von Flathub.
   - type: default-flatpaks

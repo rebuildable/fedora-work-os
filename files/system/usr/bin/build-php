@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Baut die PHP-Container fuer den Befehl php.
+#   build-php              baut 8.3
+#   build-php 8.3 8.4      baut mehrere Versionen
+#   build-php --neu 8.3    baut ohne Zwischenspeicher, zum Aktualisieren
+set -euo pipefail
+dir=/usr/share/php-lokal
+opt=(--pull)
+case "${1:-}" in
+  -h|--help) sed -n '2,5p' "$0"; exit 0 ;;
+  --neu) opt+=(--no-cache); shift ;;
+esac
+[ $# -gt 0 ] || set -- 8.3
+for v in "$@"; do
+  [[ "$v" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Version bitte wie 8.3 angeben, nicht: $v" >&2; exit 2; }
+done
+[ "$(id -u)" -ne 0 ] || { echo "Bitte ohne sudo ausfuehren." >&2; exit 1; }
+for v in "$@"; do
+  echo "== PHP $v"
+  podman build "${opt[@]}" --build-arg "V=$v" -t "localhost/php-lokal:$v" -f "$dir/Containerfile" "$dir"
+done

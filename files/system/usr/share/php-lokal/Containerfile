@@ -1,0 +1,8 @@
+# PHP fuer die Kommandozeile, mit allem was Projekte ueblicherweise brauchen.
+# Gebaut wird mit: build-php 8.3
+ARG V=8.3
+FROM docker.io/library/php:${V}-cli-bookworm
+ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip openssh-client && rm -rf /var/lib/apt/lists/*
+RUN install-php-extensions imap imagick intl gd zip pdo_mysql mysqli bcmath soap sockets pcntl exif gmp redis xdebug @composer
+RUN echo 'memory_limit=-1' > /usr/local/etc/php/conf.d/zz-lokal.ini

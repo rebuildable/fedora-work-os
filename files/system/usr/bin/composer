@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# composer aus demselben Container wie php
+PHP_LOKAL_BEFEHL=composer exec /usr/bin/php "$@"
